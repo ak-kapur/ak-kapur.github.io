@@ -98,33 +98,73 @@
 
         <!-- 3D stage -->
         <div class="hero-stage intro" style="--i:3">
-          <div class="orb-fallback" aria-hidden="true"></div>
-          <canvas id="orb" aria-hidden="true"></canvas>
+          <div class="globe-wrap" id="globe-wrap">
+            <div class="orb-fallback" aria-hidden="true"></div>
+            <canvas id="orb" aria-label="Interactive globe of my skills, experience and highlights"></canvas>
+            <div class="globe-labels" id="globe-labels"></div>
+          </div>
 
-          <div class="hero-card glass" data-tilt>
-            <div class="hc-head">
-              <div class="avatar">AK</div>
-              <div>
-                <p class="hc-name">Aryaman Kapur</p>
-                <p class="hc-role mono">AI Developer</p>
+          <div class="globe-card glass" id="globe-card" aria-live="polite">
+            <div class="gc-default">
+              <div class="hc-head">
+                <div class="avatar">AK</div>
+                <div>
+                  <p class="hc-name">Aryaman Kapur</p>
+                  <p class="hc-role mono">AI Developer</p>
+                </div>
+                <span class="status"><span class="dot"></span>Online</span>
               </div>
-              <span class="status"><span class="dot"></span>Online</span>
+              <p class="gc-hint">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11V5a2 2 0 0 1 4 0v5"/><path d="M13 10V8a2 2 0 0 1 4 0v4"/><path d="M17 11a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.5 14a2 2 0 0 1 3.4-2L9 13.5"/></svg>
+                Drag the globe to explore, click a point to learn more.
+              </p>
+              <ul class="gc-legend mono">
+                <li><span class="lg skill"></span>Skills</li>
+                <li><span class="lg work"></span>Experience</li>
+                <li><span class="lg high"></span>Highlights</li>
+              </ul>
+              <div class="hc-foot mono">
+                <span>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  Gurgaon, India
+                </span>
+                <span id="clock">--:-- IST</span>
+              </div>
             </div>
-            <div class="hc-list">
-              <div class="hc-row"><span class="hc-k mono">now</span><span>Production RAG for ESG compliance</span></div>
-              <div class="hc-row"><span class="hc-k mono">training</span><span>Phi-4 (14B) with QLoRA</span></div>
-              <div class="hc-row"><span class="hc-k mono">prev</span><span>Cyclone tracking @ ISRO</span></div>
-            </div>
-            <div class="hc-foot mono">
-              <span>
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                Gurgaon, India
-              </span>
-              <span id="clock">--:-- IST</span>
+            <div class="gc-detail" hidden>
+              <div class="gc-top">
+                <span class="gc-cat mono"></span>
+                <button class="gc-close" type="button" aria-label="Close details">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+              </div>
+              <p class="gc-title"></p>
+              <p class="gc-text"></p>
+              <a class="gc-link mono" href="#">Read more ↓</a>
             </div>
           </div>
-          <div class="float-chip glass chip-a mono">rag.query(<span class="grad">"BRSR"</span>)</div>
-          <div class="float-chip glass chip-b mono"><span class="sq"></span>QLoRA · Phi-4</div>
+
+          <!-- Globe points: cat is skill, work or high -->
+          <script type="application/json" id="globe-data">
+          [
+            {"cat": "skill", "label": "Agentic AI", "text": "Multi-agent stock analysis on Llama 3.3 (70B) via Groq: agents for ticker extraction, price and news retrieval, sentiment and forecasting.", "link": "#projects"},
+            {"cat": "work", "label": "Onlygood", "text": "Junior AI Developer since Apr 2026: a production RAG pipeline for ESG compliance, a news intelligence pipeline and SLM fine-tuning.", "link": "#experience"},
+            {"cat": "skill", "label": "RAG", "text": "Production LightRAG pipeline that benchmarks BRSR sustainability disclosures, automating ESG compliance analysis.", "link": "#experience"},
+            {"cat": "high", "label": "Patent", "text": "Published Indian patent application (Oct 2026): an AI-driven legal document analysis and case retrieval system.", "link": "#patent"},
+            {"cat": "skill", "label": "QLoRA fine-tuning", "text": "PEFT/QLoRA fine-tuning of Phi-4 (14B) with Hugging Face Transformers on curated BRSR regulatory data.", "link": "#experience"},
+            {"cat": "skill", "label": "CNNs", "text": "Multi-branch CNN in PyTorch for tropical cyclone track prediction from multi-level ERA5 fields and IBTrACS features.", "link": "#experience"},
+            {"cat": "work", "label": "ISRO", "text": "Research intern at RRSC-North, Delhi (Jun - Dec 2025): cyclone track prediction and sea surface temperature research.", "link": "#experience"},
+            {"cat": "skill", "label": "Vector search", "text": "Qdrant, FAISS and Pinecone for semantic retrieval in RAG systems.", "link": "#about"},
+            {"cat": "high", "label": "IEMECON 2024", "text": "Paper accepted: Machine Learning-Driven Control and Optimization of Dual Band-Notched UWB Circular Monopole Antenna.", "link": "#research"},
+            {"cat": "skill", "label": "Django + Celery", "text": "Celery-orchestrated news intelligence pipeline that scrapes, scores and filters real-time news for a live dashboard.", "link": "#experience"},
+            {"cat": "skill", "label": "PostgreSQL + Redis", "text": "Relational storage and Redis in my Django and Celery backend stack.", "link": "#about"},
+            {"cat": "high", "label": "HackLLM 2nd", "text": "2nd place at HackLLM, a 24-hour offline hackathon at IIIT Delhi (Aug 2025).", "link": "#research"},
+            {"cat": "skill", "label": "Earth Engine + QGIS", "text": "LULC classification on Sentinel-2 imagery and ERA5 850 hPa vorticity vs. cyclone centres in Google Earth Engine; mapping in QGIS.", "link": "#geo"},
+            {"cat": "skill", "label": "Climate data", "text": "Xarray over multi-level ERA5 reanalysis; SST trend analysis at cyclone genesis locations.", "link": "#experience"},
+            {"cat": "high", "label": "9.20 CGPA", "text": "B.Tech CSE at Manipal University Jaipur (2022 - 2026), Dean's List three years running.", "link": "#research"},
+            {"cat": "skill", "label": "Docker + AWS", "text": "Containerised deployment on AWS and OVHcloud.", "link": "#about"}
+          ]
+          </script>
         </div>
       </div>
 
@@ -199,15 +239,15 @@
               <ul class="tags">
                 <li>Agentic AI</li><li>Multi-agent systems</li><li>RAG</li><li>LightRAG</li><li>LangChain</li>
                 <li>Hugging Face</li><li>PEFT / QLoRA</li><li>Llama 3.3</li><li>Phi-4</li><li>Knowledge Graphs</li>
-                <li>PyTorch</li><li>CNNs</li><li>Deep learning</li><li>Scikit-learn</li><li>OpenCV</li>
+                <li>PyTorch</li><li>CNNs</li><li>Deep learning</li><li>Scikit-learn</li><li>SciPy</li><li>OpenCV</li>
                 <li>Pinecone</li><li>FAISS</li><li>Qdrant</li>
               </ul>
             </div>
             <div class="skill-group">
-              <h3 class="mono"><span class="sg-dot c2"></span>Backend &amp; Cloud</h3>
+              <h3 class="mono"><span class="sg-dot c2"></span>Languages, Backend &amp; Cloud</h3>
               <ul class="tags">
-                <li>Python</li><li>Django</li><li>Celery</li><li>Redis</li>
-                <li>PostgreSQL</li><li>SQL</li><li>Docker</li><li>AWS</li><li>OVHcloud</li><li>Git</li>
+                <li>Python</li><li>C</li><li>SQL</li><li>Django</li><li>Celery</li><li>Redis</li>
+                <li>PostgreSQL</li><li>Docker</li><li>AWS</li><li>OVHcloud</li><li>Git</li>
               </ul>
             </div>
             <div class="skill-group">
@@ -253,7 +293,7 @@
           <article class="job glass spot reveal">
             <span class="job-node" aria-hidden="true"></span>
             <div class="job-head">
-              <div class="job-logo alt">IS</div>
+              <div class="job-logo img-logo"><img src="assets/isro.svg" alt="ISRO logo" width="34" height="34"></div>
               <div class="job-title">
                 <h3>Research Intern</h3>
                 <p class="org">ISRO &middot; RRSC-North, Delhi</p>
@@ -292,7 +332,7 @@
                 extraction, price and news retrieval, sentiment analysis and prediction, producing
                 90-day candlestick charts, a 7-day forecast with confidence intervals, and PDF reports.
               </p>
-              <ul class="tags small"><li>Python</li><li>Groq</li><li>Agents</li><li>Plotly</li><li>Finnhub</li><li>Streamlit</li></ul>
+              <ul class="tags small"><li>Python</li><li>Agentic AI</li><li>Groq</li><li>Plotly</li><li>Finnhub</li><li>yfinance</li><li>NewsAPI</li><li>fpdf2</li><li>Streamlit</li></ul>
               <div class="project-links">
                 <a href="https://stockai-3dmbkkrbwqtgrauzqbx6qq.streamlit.app/" class="btn btn-sm primary" target="_blank" rel="noopener" aria-label="StockWise AI live demo">
                   Live demo
@@ -345,6 +385,7 @@
                 Legal tech platform for courts and law firms. OCR extracts text from case PDFs, a
                 LangChain search engine queries an Indian legal database, and generative models produce
                 case summaries and references, with separate views for judges, lawyers and court staff.
+                <span class="impact">Cut manual document handling by 70%.</span>
               </p>
               <ul class="tags small"><li>LangChain</li><li>OCR</li><li>GenAI</li><li>Streamlit</li></ul>
             </div>
@@ -370,6 +411,38 @@
                 from multi-level ERA5 atmospheric fields plus historical track features from IBTrACS.
               </p>
               <ul class="tags small"><li>PyTorch</li><li>CNN</li><li>ERA5</li><li>Geospatial</li></ul>
+            </div>
+          </article>
+
+          <article class="project glass spot reveal" id="geo" data-tilt>
+            <div class="viz viz-geo" aria-hidden="true">
+              <svg viewBox="0 0 320 140">
+                <g class="lulc">
+                  <rect class="a" x="30" y="18" width="18" height="18" rx="3"/><rect class="a" x="51" y="18" width="18" height="18" rx="3"/><rect class="b" x="72" y="18" width="18" height="18" rx="3"/><rect class="b" x="93" y="18" width="18" height="18" rx="3"/><rect class="c" x="114" y="18" width="18" height="18" rx="3"/><rect class="c" x="135" y="18" width="18" height="18" rx="3"/><rect class="b" x="156" y="18" width="18" height="18" rx="3"/><rect class="a" x="177" y="18" width="18" height="18" rx="3"/>
+                  <rect class="a" x="30" y="39" width="18" height="18" rx="3"/><rect class="b" x="51" y="39" width="18" height="18" rx="3"/><rect class="b" x="72" y="39" width="18" height="18" rx="3"/><rect class="c" x="93" y="39" width="18" height="18" rx="3"/><rect class="c" x="114" y="39" width="18" height="18" rx="3"/><rect class="c" x="135" y="39" width="18" height="18" rx="3"/><rect class="b" x="156" y="39" width="18" height="18" rx="3"/><rect class="b" x="177" y="39" width="18" height="18" rx="3"/>
+                  <rect class="d" x="30" y="60" width="18" height="18" rx="3"/><rect class="d" x="51" y="60" width="18" height="18" rx="3"/><rect class="b" x="72" y="60" width="18" height="18" rx="3"/><rect class="c" x="93" y="60" width="18" height="18" rx="3"/><rect class="c" x="114" y="60" width="18" height="18" rx="3"/><rect class="b" x="135" y="60" width="18" height="18" rx="3"/><rect class="b" x="156" y="60" width="18" height="18" rx="3"/><rect class="a" x="177" y="60" width="18" height="18" rx="3"/>
+                  <rect class="d" x="30" y="81" width="18" height="18" rx="3"/><rect class="d" x="51" y="81" width="18" height="18" rx="3"/><rect class="d" x="72" y="81" width="18" height="18" rx="3"/><rect class="b" x="93" y="81" width="18" height="18" rx="3"/><rect class="b" x="114" y="81" width="18" height="18" rx="3"/><rect class="a" x="135" y="81" width="18" height="18" rx="3"/><rect class="a" x="156" y="81" width="18" height="18" rx="3"/><rect class="a" x="177" y="81" width="18" height="18" rx="3"/>
+                  <rect class="d" x="30" y="102" width="18" height="18" rx="3"/><rect class="d" x="51" y="102" width="18" height="18" rx="3"/><rect class="b" x="72" y="102" width="18" height="18" rx="3"/><rect class="b" x="93" y="102" width="18" height="18" rx="3"/><rect class="a" x="114" y="102" width="18" height="18" rx="3"/><rect class="a" x="135" y="102" width="18" height="18" rx="3"/><rect class="c" x="156" y="102" width="18" height="18" rx="3"/><rect class="c" x="177" y="102" width="18" height="18" rx="3"/>
+                </g>
+                <g class="vort">
+                  <circle cx="258" cy="70" r="40"/><circle cx="258" cy="70" r="27"/><circle cx="258" cy="70" r="14"/>
+                </g>
+                <g class="centre">
+                  <path d="M258 46v14M258 80v14M234 70h14M268 70h14"/>
+                  <circle cx="258" cy="70" r="4"/>
+                </g>
+              </svg>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <span class="project-kind mono">Geospatial &middot; Earth observation</span>
+              </div>
+              <h3>Earth Engine Analysis</h3>
+              <p>
+                Land use / land cover (LULC) classification on Sentinel-2 imagery in Google Earth Engine,
+                and ERA5 relative vorticity at 850 hPa compared against the cyclone centre on the same day.
+              </p>
+              <ul class="tags small"><li>Google Earth Engine</li><li>Sentinel-2</li><li>ERA5</li><li>LULC</li><li>QGIS</li></ul>
             </div>
           </article>
 

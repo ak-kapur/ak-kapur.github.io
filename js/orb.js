@@ -1,10 +1,20 @@
-﻿// Hero 3D scene: a "neural globe" made of dots, with data arcs and travelling pulses.
-// Three.js is loaded from a CDN on demand; without WebGL the CSS fallback stays visible.
+﻿// Hero 3D scene: an interactive "about me" globe.
+// Dots form the sphere; labelled points (skills, experience, highlights) come from
+// the #globe-data JSON in index.html. Drag to spin, click a point for details.
+// Three.js loads from a CDN; without WebGL the CSS fallback and intro card remain.
 (function () {
   const canvas = document.getElementById("orb");
   if (!canvas) return;
-  const stage = canvas.parentElement;
+  const wrap = document.getElementById("globe-wrap");
+  const labelLayer = document.getElementById("globe-labels");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let data = [];
+  try {
+    data = JSON.parse(document.getElementById("globe-data").textContent);
+  } catch (e) {
+    data = [];
+  }
 
   try {
     const test = document.createElement("canvas");
@@ -72,8 +82,7 @@
       float head = fract(uTime * vSpd + vOff) * 1.3 - 0.15;
       float d = head - vT;
       float trail = (d >= 0.0 && d < 0.22) ? pow(1.0 - d / 0.22, 2.0) : 0.0;
-      float a = uBase + trail * 0.95;
-      gl_FragColor = vec4(mix(uC1, uC3, vT), a);
+      gl_FragColor = vec4(mix(uC1, uC3, vT), uBase + trail * 0.95);
     }`;
 
   const ATMO_VERT = `
@@ -101,8 +110,8 @@
     varying float vPulse;
     void main(){
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      vPulse = 0.6 + 0.4 * sin(uTime * 3.0 + aSeed * 20.0);
-      gl_PointSize = 9.0 * uPR * (8.0 / -mv.z) * vPulse;
+      vPulse = 0.65 + 0.35 * sin(uTime * 3.0 + aSeed * 20.0);
+      gl_PointSize = 13.0 * uPR * (8.0 / -mv.z) * vPulse;
       gl_Position = projectionMatrix * mv;
     }`;
 
@@ -112,8 +121,8 @@
     void main(){
       float d = length(gl_PointCoord - 0.5);
       if (d > 0.5) discard;
-      float core = smoothstep(0.22, 0.12, d);
-      float halo = smoothstep(0.5, 0.0, d) * 0.45;
+      float core = smoothstep(0.2, 0.1, d);
+      float halo = smoothstep(0.5, 0.0, d) * 0.5;
       gl_FragColor = vec4(uColor, (core + halo) * vPulse);
     }`;
 
@@ -131,26 +140,25 @@
     camera.position.set(0, 0, 8.2);
 
     const world = new THREE.Group();
-    world.rotation.z = -0.28;
     scene.add(world);
     const globe = new THREE.Group();
     world.add(globe);
 
     const R = 1.55;
     const colors = { c1: new THREE.Color(), c2: new THREE.Color(), c3: new THREE.Color() };
+    const catColor = { skill: "c2", work: "c3", high: "c1" };
 
-    // Dots on a Fibonacci sphere
+    // Background dots on a Fibonacci sphere
     const COUNT = 2400;
+    const golden = Math.PI * (3 - Math.sqrt(5));
     const dotPos = new Float32Array(COUNT * 3);
     const dotSize = new Float32Array(COUNT);
-    const sphere = [];
-    const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < COUNT; i++) {
       const y = 1 - (i / (COUNT - 1)) * 2;
       const r = Math.sqrt(1 - y * y);
-      const v = new THREE.Vector3(Math.cos(i * golden) * r, y, Math.sin(i * golden) * r).multiplyScalar(R);
-      sphere.push(v);
-      dotPos.set([v.x, v.y, v.z], i * 3);
+      dotPos[i * 3] = Math.cos(i * golden) * r * R;
+      dotPos[i * 3 + 1] = y * R;
+      dotPos[i * 3 + 2] = Math.sin(i * golden) * r * R;
       dotSize[i] = 1.6 + Math.random() * 1.6;
     }
     const dotGeo = new THREE.BufferGeometry();
@@ -166,37 +174,62 @@
     });
     globe.add(new THREE.Points(dotGeo, dotMat));
 
-    // Data arcs between random points, lifted off the surface
-    const ARCS = 18;
+    // Labelled points, spread evenly and kept away from the poles
+    const N = data.length;
+    const points = data.map((d, i) => {
+      const y = N > 1 ? 0.78 - (i / (N - 1)) * 1.56 : 0;
+      const r = Math.sqrt(1 - y * y);
+      const a = i * golden * 1.0 + 0.6;
+      return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(R * 1.01);
+    });
+
+    // Glowing nodes, one Points object per category
+    const nodeMats = [];
+    ["skill", "work", "high"].forEach((cat) => {
+      const pos = [];
+      const seed = [];
+      data.forEach((d, i) => {
+        if (d.cat === cat) {
+          pos.push(points[i].x, points[i].y, points[i].z);
+          seed.push(Math.random());
+        }
+      });
+      if (!pos.length) return;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+      const m = new THREE.ShaderMaterial({
+        vertexShader: NODE_VERT, fragmentShader: NODE_FRAG,
+        uniforms: { uPR: { value: PR }, uTime: { value: 0 }, uColor: { value: colors[catColor[cat]] } },
+        transparent: true, depthWrite: false,
+      });
+      nodeMats.push(m);
+      globe.add(new THREE.Points(g, m));
+    });
+
+    // Data arcs between labelled points
     const SEG = 64;
     const arcPos = [], arcT = [], arcOff = [], arcSpd = [];
-    const curves = [];
-    const nodePos = [];
-    const nodeSeed = [];
-    for (let k = 0; k < ARCS; k++) {
-      let a, b, ang;
-      do {
-        a = sphere[(Math.random() * COUNT) | 0];
-        b = sphere[(Math.random() * COUNT) | 0];
-        ang = a.angleTo(b);
-      } while (ang < 0.6 || ang > 2.2);
-      const lift = R * (1 + 0.22 * ang);
-      const mid = a.clone().add(b).normalize();
-      const c1 = a.clone().lerp(mid.clone().multiplyScalar(R), 0.5).normalize().multiplyScalar(lift);
-      const c2 = b.clone().lerp(mid.clone().multiplyScalar(R), 0.5).normalize().multiplyScalar(lift);
-      const curve = new THREE.CubicBezierCurve3(a, c1, c2, b);
-      const off = Math.random();
-      const spd = 0.18 + Math.random() * 0.22;
-      curves.push({ curve, off, spd });
-      const pts = curve.getPoints(SEG);
-      for (let i = 0; i < SEG; i++) {
-        arcPos.push(pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z);
-        arcT.push(i / SEG, (i + 1) / SEG);
-        arcOff.push(off, off);
-        arcSpd.push(spd, spd);
-      }
-      nodePos.push(a.x, a.y, a.z, b.x, b.y, b.z);
-      nodeSeed.push(Math.random(), Math.random());
+    for (let i = 0; i < N; i++) {
+      [5, 7].forEach((step) => {
+        const a = points[i];
+        const b = points[(i + step) % N];
+        const ang = a.angleTo(b);
+        if (ang < 0.5 || ang > 2.3 || Math.random() < 0.35) return;
+        const lift = R * (1 + 0.22 * ang);
+        const mid = a.clone().add(b).normalize().multiplyScalar(R);
+        const c1 = a.clone().lerp(mid, 0.5).normalize().multiplyScalar(lift);
+        const c2 = b.clone().lerp(mid, 0.5).normalize().multiplyScalar(lift);
+        const pts = new THREE.CubicBezierCurve3(a, c1, c2, b).getPoints(SEG);
+        const off = Math.random();
+        const spd = 0.18 + Math.random() * 0.22;
+        for (let k = 0; k < SEG; k++) {
+          arcPos.push(pts[k].x, pts[k].y, pts[k].z, pts[k + 1].x, pts[k + 1].y, pts[k + 1].z);
+          arcT.push(k / SEG, (k + 1) / SEG);
+          arcOff.push(off, off);
+          arcSpd.push(spd, spd);
+        }
+      });
     }
     const arcGeo = new THREE.BufferGeometry();
     arcGeo.setAttribute("position", new THREE.Float32BufferAttribute(arcPos, 3));
@@ -210,34 +243,23 @@
     });
     globe.add(new THREE.LineSegments(arcGeo, arcMat));
 
-    // Glowing endpoint nodes
-    const nodeGeo = new THREE.BufferGeometry();
-    nodeGeo.setAttribute("position", new THREE.Float32BufferAttribute(nodePos, 3));
-    nodeGeo.setAttribute("aSeed", new THREE.Float32BufferAttribute(nodeSeed, 1));
-    const nodeUniforms = { uPR: { value: PR }, uTime: { value: 0 }, uColor: { value: colors.c2 } };
-    const nodeMat = new THREE.ShaderMaterial({
-      vertexShader: NODE_VERT, fragmentShader: NODE_FRAG, uniforms: nodeUniforms,
-      transparent: true, depthWrite: false,
-    });
-    globe.add(new THREE.Points(nodeGeo, nodeMat));
-
     // Atmosphere glow
     const atmoUniforms = { uC2: { value: colors.c2 }, uStrength: { value: 1 } };
     const atmoMat = new THREE.ShaderMaterial({
       vertexShader: ATMO_VERT, fragmentShader: ATMO_FRAG, uniforms: atmoUniforms,
       side: THREE.BackSide, transparent: true, depthWrite: false,
     });
-    const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.18, 64, 64), atmoMat);
-    world.add(atmo);
+    world.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.18, 64, 64), atmoMat));
 
-    // One orbit ring with a satellite
+    // Orbit ring with a satellite
+    const ringR = R * 1.3;
     const ringPivot = new THREE.Group();
     ringPivot.rotation.x = 1.25;
     ringPivot.rotation.y = 0.35;
     const ringPts = [];
     for (let i = 0; i <= 160; i++) {
       const t = (i / 160) * Math.PI * 2;
-      ringPts.push(new THREE.Vector3(Math.cos(t) * R * 1.3, Math.sin(t) * R * 1.3, 0));
+      ringPts.push(new THREE.Vector3(Math.cos(t) * ringR, Math.sin(t) * ringR, 0));
     }
     const ringMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.3 });
     ringPivot.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), ringMat));
@@ -246,6 +268,110 @@
     ringPivot.add(sat);
     world.add(ringPivot);
 
+    // HTML labels
+    const labels = data.map((d, i) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "g-label " + d.cat;
+      el.textContent = d.label;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        select(i);
+      });
+      labelLayer.appendChild(el);
+      return el;
+    });
+
+    // Info card
+    const card = document.getElementById("globe-card");
+    const cardDefault = card.querySelector(".gc-default");
+    const cardDetail = card.querySelector(".gc-detail");
+    const catNames = { skill: "Skill", work: "Experience", high: "Highlight" };
+    const catVar = { skill: "var(--c2)", work: "var(--c3)", high: "var(--c1)" };
+    let selected = -1;
+    let focusing = false;
+    let targetY = 0;
+    let targetX = 0;
+
+    function select(i) {
+      const d = data[i];
+      selected = i;
+      labels.forEach((el, k) => el.classList.toggle("active", k === i));
+      card.querySelector(".gc-cat").textContent = catNames[d.cat] || "";
+      card.style.setProperty("--cat", catVar[d.cat] || "var(--c2)");
+      card.querySelector(".gc-title").textContent = d.label;
+      card.querySelector(".gc-text").textContent = d.text;
+      const link = card.querySelector(".gc-link");
+      if (d.link) {
+        link.href = d.link;
+        link.hidden = false;
+      } else {
+        link.hidden = true;
+      }
+      cardDefault.hidden = true;
+      cardDetail.hidden = false;
+
+      // Turn the globe so the point faces the viewer
+      const p = points[i];
+      let ty = Math.atan2(-p.x, p.z);
+      ty += Math.round((rotY - ty) / (Math.PI * 2)) * Math.PI * 2;
+      targetY = ty;
+      targetX = Math.atan2(p.y, Math.hypot(p.x, p.z));
+      focusing = true;
+      velX = velY = 0;
+    }
+
+    function deselect() {
+      selected = -1;
+      focusing = false;
+      labels.forEach((el) => el.classList.remove("active"));
+      cardDetail.hidden = true;
+      cardDefault.hidden = false;
+    }
+    card.querySelector(".gc-close").addEventListener("click", deselect);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && selected >= 0) deselect();
+    });
+
+    // Drag to rotate, with momentum
+    let rotY = 0.4;
+    let rotX = 0.15;
+    let velY = 0;
+    let velX = 0;
+    let dragging = false;
+    let hovering = false;
+    let lastX = 0;
+    let lastY = 0;
+    const SENS = 0.0065;
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      focusing = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add("dragging");
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velY = dx * SENS;
+      velX = dy * SENS;
+      rotY += velY;
+      rotX += velX;
+    });
+    function endDrag() {
+      dragging = false;
+      canvas.classList.remove("dragging");
+    }
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+    wrap.addEventListener("pointerenter", () => (hovering = true));
+    wrap.addEventListener("pointerleave", () => (hovering = false));
+
     function applyTheme() {
       const cs = getComputedStyle(document.documentElement);
       colors.c1.set(cs.getPropertyValue("--o1").trim() || "#ffd28a");
@@ -253,7 +379,7 @@
       colors.c3.set(cs.getPropertyValue("--o3").trim() || "#e23b5a");
       const light = cs.getPropertyValue("--orb-light").trim() === "1";
       const blend = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-      [dotMat, arcMat, nodeMat, atmoMat].forEach((m) => {
+      [dotMat, arcMat, atmoMat].concat(nodeMats).forEach((m) => {
         m.blending = blend;
         m.needsUpdate = true;
       });
@@ -263,36 +389,51 @@
       ringMat.color.copy(colors.c2);
       ringMat.opacity = light ? 0.35 : 0.3;
       satMat.color.copy(colors.c3);
-      if (!running) renderer.render(scene, camera);
     }
 
+    let width = 1;
+    let height = 1;
     function resize() {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.position.z = w / h < 0.9 ? 9.6 : 8.2;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.position.z = width / height < 0.9 ? 9.6 : 8.2;
       camera.updateProjectionMatrix();
-      if (!running) renderer.render(scene, camera);
     }
 
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    let hover = 0;
-    let spin = 0;
-    window.addEventListener("pointermove", (e) => {
-      mouse.tx = (e.clientX / innerWidth) * 2 - 1;
-      mouse.ty = (e.clientY / innerHeight) * 2 - 1;
-    }, { passive: true });
-    stage.addEventListener("pointerenter", () => (hover = 1));
-    stage.addEventListener("pointerleave", () => (hover = 0));
+    // Position labels over their 3D points
+    const tmp = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    const toCam = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    function placeLabels() {
+      scene.updateMatrixWorld();
+      center.setFromMatrixPosition(globe.matrixWorld);
+      for (let i = 0; i < N; i++) {
+        tmp.copy(points[i]).applyMatrix4(globe.matrixWorld);
+        normal.copy(tmp).sub(center).normalize();
+        toCam.copy(camera.position).sub(tmp).normalize();
+        const facing = normal.dot(toCam);
+        tmp.project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * width;
+        const y = (-tmp.y * 0.5 + 0.5) * height;
+        const o = Math.max(0, Math.min(1, (facing - 0.05) / 0.3));
+        const el = labels[i];
+        el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) translate(-12px,-50%)";
+        el.style.opacity = o.toFixed(2);
+        el.style.zIndex = String(100 + Math.round(facing * 100));
+        el.classList.toggle("hidden", o < 0.35);
+      }
+    }
 
     let running = false;
     let visible = true;
     let last = performance.now();
     let t = 0;
     let satAngle = 0;
-    let spinSpeed = 0.12;
+    const AUTO = reduceMotion ? 0 : 0.12;
 
     function frame(now) {
       if (!running) return;
@@ -300,28 +441,37 @@
       last = now;
       t += dt;
 
-      mouse.x += (mouse.tx - mouse.x) * 0.05;
-      mouse.y += (mouse.ty - mouse.y) * 0.05;
-      spinSpeed += ((hover ? 0.35 : 0.12) - spinSpeed) * 0.04;
-      spin += dt * spinSpeed;
+      if (focusing) {
+        rotY += (targetY - rotY) * 0.08;
+        rotX += (targetX - rotX) * 0.08;
+      } else if (!dragging) {
+        rotY += velY;
+        rotX += velX;
+        velY *= 0.94;
+        velX *= 0.94;
+        const idle = Math.abs(velY) < 0.0008 && Math.abs(velX) < 0.0008;
+        if (idle && !hovering && selected < 0) rotY += dt * AUTO;
+        if (idle) rotX += (0.15 - rotX) * 0.01;
+      }
+      rotX = Math.max(-1.1, Math.min(1.1, rotX));
+
+      globe.rotation.y = rotY;
+      world.rotation.x = rotX;
 
       arcUniforms.uTime.value = t;
-      nodeUniforms.uTime.value = t;
-      globe.rotation.y = spin + mouse.x * 0.5;
-      world.rotation.x = mouse.y * 0.2;
-
+      nodeMats.forEach((m) => (m.uniforms.uTime.value = t));
       satAngle += dt * 0.45;
-      sat.position.set(Math.cos(satAngle) * R * 1.3, Math.sin(satAngle) * R * 1.3, 0);
+      sat.position.set(Math.cos(satAngle) * ringR, Math.sin(satAngle) * ringR, 0);
 
-      const fade = Math.min(1, scrollY / (innerHeight * 0.9));
-      world.position.y = fade * 0.7;
+      world.position.y = Math.min(1, scrollY / (innerHeight * 0.9)) * 0.7;
 
       renderer.render(scene, camera);
+      placeLabels();
       requestAnimationFrame(frame);
     }
 
     function start() {
-      if (running || reduceMotion || !visible || document.hidden) return;
+      if (running || !visible || document.hidden) return;
       running = true;
       last = performance.now();
       requestAnimationFrame(frame);
@@ -335,13 +485,12 @@
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
       visible ? start() : stop();
-    }).observe(stage);
+    }).observe(wrap);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
     applyTheme();
     resize();
-    renderer.render(scene, camera);
-    stage.classList.add("orb-ready");
+    wrap.parentElement.classList.add("orb-ready");
     start();
   }
 })();
