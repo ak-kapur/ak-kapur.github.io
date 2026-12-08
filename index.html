@@ -8,100 +8,176 @@
   <meta property="og:title" content="Aryaman Kapur - AI Developer">
   <meta property="og:description" content="RAG systems, LLM fine-tuning, production data pipelines, deep learning research.">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07080d">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script>
-    // Apply saved theme before paint to avoid a flash
     (function () {
       var t = localStorage.getItem("theme");
+      if (!t && window.matchMedia("(prefers-color-scheme: light)").matches) t = "light";
       if (t) document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="#top" class="logo" aria-label="Home">AK<span>.</span></a>
-      <nav id="nav-links">
+  <!-- Ambient background -->
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="grid-lines"></div>
+    <div class="grain"></div>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="Main">
+      <a href="#top" class="logo" aria-label="Home"><span class="logo-mark">AK</span></a>
+      <div id="nav-links" class="nav-links">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#projects">Projects</a>
         <a href="#research">Research</a>
-        <a href="#contact">Contact</a>
-      </nav>
+        <a href="#contact" class="only-mobile">Contact</a>
+      </div>
       <div class="nav-actions">
         <button id="theme-toggle" class="icon-btn" aria-label="Toggle light and dark theme">
-          <svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
-        <button id="menu-toggle" class="icon-btn menu-btn" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <a href="#contact" class="btn btn-sm primary hide-mobile">Let's talk</a>
+        <button id="menu-toggle" class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
-    </div>
+    </nav>
   </header>
 
   <main id="top">
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-inner">
-        <div class="hero-text reveal">
-          <p class="eyebrow mono">AI Developer @ Onlygood &middot; ex-ISRO Research Intern</p>
-          <h1>Hi, I'm <span class="grad">Aryaman Kapur</span>.</h1>
-          <p class="lead">
-            I build AI systems that run in production: retrieval-augmented generation,
-            LLM fine-tuning and the data pipelines that feed them. Before that I worked on
-            deep learning for cyclone track prediction at ISRO.
+        <div class="hero-text">
+          <a href="#contact" class="pill reveal"><span class="dot"></span> Open to AI engineering roles</a>
+          <h1 class="reveal">
+            Hi, I'm Aryaman.<br>
+            <span class="grad">I build AI</span> that <em class="serif">ships.</em>
+          </h1>
+          <p class="lead reveal">
+            Junior AI Developer at <b>Onlygood</b> and former <b>ISRO</b> research intern. I work on
+            retrieval-augmented generation, LLM fine-tuning and the data pipelines that keep them
+            running in production.
           </p>
-          <div class="cta">
-            <a href="#projects" class="btn primary">View projects</a>
-            <a href="https://github.com/ak-kapur" class="btn" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+          <div class="cta reveal">
+            <a href="#projects" class="btn primary">
+              View my work
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="https://github.com/ak-kapur" class="btn glass-btn" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
               GitHub
             </a>
-            <a href="https://www.linkedin.com/in/aryaman-kapur-2555a512a/" class="btn" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>
+            <a href="https://www.linkedin.com/in/aryaman-kapur-2555a512a/" class="btn glass-btn" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>
               LinkedIn
             </a>
           </div>
         </div>
 
-        <div class="hero-card reveal">
-          <div class="monogram">AK</div>
-          <ul class="facts">
-            <li><span class="fact-v">9.20</span><span class="fact-k">CGPA, B.Tech CSE</span></li>
-            <li><span class="fact-v">ISRO</span><span class="fact-k">Research intern, RRSC-North</span></li>
-            <li><span class="fact-v">2nd</span><span class="fact-k">HackLLM, IIIT Delhi</span></li>
-            <li><span class="fact-v">1</span><span class="fact-k">Paper, IEMECON 2024</span></li>
-          </ul>
+        <!-- Profile card -->
+        <div class="hero-visual reveal">
+          <div class="orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="hero-card glass" id="tilt">
+            <div class="hc-head">
+              <div class="avatar">AK</div>
+              <div>
+                <p class="hc-name">Aryaman Kapur</p>
+                <p class="hc-role mono">AI Developer</p>
+              </div>
+              <span class="status"><span class="dot"></span>Online</span>
+            </div>
+            <div class="hc-list">
+              <div class="hc-row">
+                <span class="hc-k mono">now</span>
+                <span>Production RAG for ESG compliance <span class="muted">@ Onlygood</span></span>
+              </div>
+              <div class="hc-row">
+                <span class="hc-k mono">training</span>
+                <span>Phi-4 (14B) with QLoRA on regulatory data</span>
+              </div>
+              <div class="hc-row">
+                <span class="hc-k mono">prev</span>
+                <span>Cyclone track prediction <span class="muted">@ ISRO</span></span>
+              </div>
+            </div>
+            <div class="hc-foot mono">
+              <span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                Gurgaon, India
+              </span>
+              <span id="clock">--:-- IST</span>
+            </div>
+          </div>
+          <div class="float-chip glass chip-a mono">rag.query(<span class="grad">"BRSR"</span>)</div>
+          <div class="float-chip glass chip-b mono"><span class="dot"></span> 9.20 CGPA</div>
+        </div>
+      </div>
+
+      <!-- Tech marquee -->
+      <div class="marquee" aria-label="Technologies I work with">
+        <div class="marquee-track mono">
+          <span>RAG</span><span>LightRAG</span><span>LangChain</span><span>Hugging Face</span><span>QLoRA</span><span>PyTorch</span><span>Django</span><span>Celery</span><span>Redis</span><span>PostgreSQL</span><span>Qdrant</span><span>FAISS</span><span>Docker</span><span>AWS</span><span>Xarray</span><span>Streamlit</span>
+          <span aria-hidden="true">RAG</span><span aria-hidden="true">LightRAG</span><span aria-hidden="true">LangChain</span><span aria-hidden="true">Hugging Face</span><span aria-hidden="true">QLoRA</span><span aria-hidden="true">PyTorch</span><span aria-hidden="true">Django</span><span aria-hidden="true">Celery</span><span aria-hidden="true">Redis</span><span aria-hidden="true">PostgreSQL</span><span aria-hidden="true">Qdrant</span><span aria-hidden="true">FAISS</span><span aria-hidden="true">Docker</span><span aria-hidden="true">AWS</span><span aria-hidden="true">Xarray</span><span aria-hidden="true">Streamlit</span>
         </div>
       </div>
     </section>
 
-    <!-- About -->
+    <!-- About (bento) -->
     <section id="about" class="section">
       <div class="container">
-        <h2 class="section-title reveal"><span class="mono num">01</span> About</h2>
-        <div class="about-grid">
-          <div class="about-text reveal">
-            <p>
-              I'm a Computer Science graduate from Manipal University Jaipur, now working as a
-              Junior AI Developer at Onlygood in Gurgaon. My day-to-day is turning LLMs into
-              reliable products: retrieval pipelines over regulatory documents, fine-tuning
-              small language models on domain data, and backend services that keep it all running.
+        <div class="section-head reveal">
+          <p class="kicker mono"><span>01</span> About</p>
+          <h2>Between research <em class="serif">and</em> engineering.</h2>
+        </div>
+
+        <div class="bento">
+          <article class="tile glass spot t-about reveal">
+            <p class="tile-label mono">Who I am</p>
+            <p class="big-p">
+              Computer Science graduate from <b>Manipal University Jaipur</b>, now turning LLMs into
+              reliable products at Onlygood in Gurgaon.
             </p>
-            <p>
-              I like problems that sit between research and engineering. At ISRO that meant
-              building CNNs on atmospheric reanalysis data; today it means making RAG answers
-              accurate enough for compliance work.
+            <p class="muted">
+              Day to day that means retrieval pipelines over regulatory documents, fine-tuning small
+              language models on domain data, and backend services that keep it all running.
+              At ISRO it meant building CNNs on atmospheric reanalysis data. Today it means making
+              RAG answers accurate enough for compliance work.
             </p>
-          </div>
-          <div class="skills reveal">
+          </article>
+
+          <article class="tile glass spot stat reveal">
+            <p class="stat-v"><span class="count" data-count="9.20" data-decimals="2">9.20</span></p>
+            <p class="stat-k">CGPA, B.Tech CSE</p>
+          </article>
+          <article class="tile glass spot stat reveal">
+            <p class="stat-v"><span class="count" data-count="2" data-suffix="nd">2nd</span></p>
+            <p class="stat-k">HackLLM, IIIT Delhi</p>
+          </article>
+          <article class="tile glass spot stat reveal">
+            <p class="stat-v"><span class="count" data-count="3" data-suffix="×">3×</span></p>
+            <p class="stat-k">Dean's List, consecutive years</p>
+          </article>
+          <article class="tile glass spot stat reveal">
+            <p class="stat-v"><span class="count" data-count="14" data-suffix="B">14B</span></p>
+            <p class="stat-k">Param model fine-tuned (Phi-4)</p>
+          </article>
+
+          <article class="tile glass spot t-skills reveal">
             <div class="skill-group">
-              <h3>AI / ML / GenAI</h3>
+              <h3 class="mono"><span class="sg-dot c1"></span>AI / ML / GenAI</h3>
               <ul class="tags">
                 <li>RAG</li><li>LightRAG</li><li>LangChain</li><li>Hugging Face</li>
                 <li>PEFT / QLoRA</li><li>Knowledge Graphs</li><li>PyTorch</li>
@@ -109,20 +185,20 @@
               </ul>
             </div>
             <div class="skill-group">
-              <h3>Backend &amp; Cloud</h3>
+              <h3 class="mono"><span class="sg-dot c2"></span>Backend &amp; Cloud</h3>
               <ul class="tags">
                 <li>Python</li><li>Django</li><li>Celery</li><li>Redis</li>
                 <li>PostgreSQL</li><li>SQL</li><li>Docker</li><li>AWS</li><li>OVHcloud</li><li>Git</li>
               </ul>
             </div>
             <div class="skill-group">
-              <h3>Data &amp; Geospatial</h3>
+              <h3 class="mono"><span class="sg-dot c3"></span>Data &amp; Geospatial</h3>
               <ul class="tags">
                 <li>Xarray</li><li>GeoPandas</li><li>QGIS</li><li>Cartopy</li>
                 <li>Plotly</li><li>Matplotlib</li><li>Seaborn</li><li>Streamlit</li>
               </ul>
             </div>
-          </div>
+          </article>
         </div>
       </div>
     </section>
@@ -130,17 +206,23 @@
     <!-- Experience -->
     <section id="experience" class="section">
       <div class="container">
-        <h2 class="section-title reveal"><span class="mono num">02</span> Experience</h2>
-        <div class="timeline">
-          <article class="job reveal">
+        <div class="section-head reveal">
+          <p class="kicker mono"><span>02</span> Experience</p>
+          <h2>Where I've <em class="serif">built</em> things.</h2>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <article class="job glass spot reveal">
+            <span class="job-node" aria-hidden="true"></span>
             <div class="job-head">
-              <div>
+              <div class="job-logo">OG</div>
+              <div class="job-title">
                 <h3>Junior AI Developer</h3>
                 <p class="org">Onlygood &middot; Gurgaon</p>
               </div>
-              <span class="date mono">Apr 2026 - Present</span>
+              <span class="date mono"><span class="dot"></span>Apr 2026 - Present</span>
             </div>
-            <ul>
+            <ul class="job-points">
               <li>Built and deployed a production RAG pipeline (LightRAG) that benchmarks corporate BRSR sustainability disclosures against Onlygood's Compass tool, automating ESG compliance analysis across automotive, steel, cement and chemicals.</li>
               <li>Architected a Celery-orchestrated news intelligence pipeline that scrapes, scores and filters real-time news, surfacing client-specific coverage on a live dashboard.</li>
               <li>Contributing to an in-house ESG-specialized small language model: PEFT/QLoRA fine-tuning of Phi-4 (14B) with Hugging Face Transformers on curated BRSR regulatory data.</li>
@@ -148,15 +230,17 @@
             <ul class="tags small"><li>LightRAG</li><li>Celery</li><li>Django</li><li>QLoRA</li><li>Phi-4</li></ul>
           </article>
 
-          <article class="job reveal">
+          <article class="job glass spot reveal">
+            <span class="job-node" aria-hidden="true"></span>
             <div class="job-head">
-              <div>
+              <div class="job-logo alt">IS</div>
+              <div class="job-title">
                 <h3>Research Intern</h3>
                 <p class="org">ISRO &middot; RRSC-North, Delhi</p>
               </div>
               <span class="date mono">Jun 2025 - Dec 2025</span>
             </div>
-            <ul>
+            <ul class="job-points">
               <li>Developed a multi-branch CNN for tropical cyclone track prediction, combining ERA5 atmospheric reanalysis across multiple pressure levels with IBTrACS-based displacement and metadata features.</li>
               <li>Researched basin-specific sea surface temperature evolution at cyclone genesis locations using statistical trend analysis and climatological assessment.</li>
             </ul>
@@ -169,61 +253,129 @@
     <!-- Projects -->
     <section id="projects" class="section">
       <div class="container">
-        <h2 class="section-title reveal"><span class="mono num">03</span> Projects</h2>
+        <div class="section-head reveal">
+          <p class="kicker mono"><span>03</span> Projects</p>
+          <h2>Selected <em class="serif">work.</em></h2>
+        </div>
+
         <div class="projects">
-          <article class="project reveal">
-            <div class="project-top">
-              <span class="project-kind mono">Agentic AI &middot; Finance</span>
+          <!-- Featured -->
+          <article class="project featured glass spot reveal">
+            <div class="project-body">
+              <div class="project-top">
+                <span class="project-kind mono">Agentic AI &middot; Finance</span>
+                <span class="badge mono">Featured</span>
+              </div>
+              <h3>StockWise AI</h3>
+              <p>
+                Multi-agent stock analysis platform on Llama 3.3 (70B) via Groq. Agents handle ticker
+                extraction, price and news retrieval, sentiment analysis and prediction, producing
+                90-day candlestick charts, a 7-day forecast with confidence intervals, and PDF reports.
+              </p>
+              <ul class="tags small"><li>Python</li><li>Groq</li><li>Agents</li><li>Plotly</li><li>Finnhub</li><li>Streamlit</li></ul>
               <div class="project-links">
-                <a href="https://github.com/ak-kapur/Stock_ai" target="_blank" rel="noopener" aria-label="StockWise AI source code">Code</a>
-                <a href="https://stockai-3dmbkkrbwqtgrauzqbx6qq.streamlit.app/" target="_blank" rel="noopener" aria-label="StockWise AI live demo">Live demo</a>
+                <a href="https://stockai-3dmbkkrbwqtgrauzqbx6qq.streamlit.app/" class="btn btn-sm primary" target="_blank" rel="noopener" aria-label="StockWise AI live demo">
+                  Live demo
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+                <a href="https://github.com/ak-kapur/Stock_ai" class="btn btn-sm glass-btn" target="_blank" rel="noopener" aria-label="StockWise AI source code">Source code</a>
               </div>
             </div>
-            <h3>StockWise AI</h3>
-            <p>
-              Multi-agent stock analysis platform on Llama 3.3 (70B) via Groq. Agents handle ticker
-              extraction, price and news retrieval, sentiment analysis and prediction, producing
-              90-day candlestick charts, a 7-day forecast with confidence intervals, and PDF reports.
-            </p>
-            <ul class="tags small"><li>Python</li><li>Groq</li><li>Agents</li><li>Plotly</li><li>Finnhub</li><li>Streamlit</li></ul>
+            <div class="viz viz-stock" aria-hidden="true">
+              <svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="cone" x1="0" x2="1"><stop offset="0" stop-color="#818cf8" stop-opacity=".45"/><stop offset="1" stop-color="#e879f9" stop-opacity=".05"/></linearGradient>
+                </defs>
+                <g class="grid-h" stroke="currentColor" stroke-opacity=".08">
+                  <path d="M0 30h320M0 60h320M0 90h320M0 120h320"/>
+                </g>
+                <g class="candles">
+                  <path class="up" d="M20 84v32M72 72v32M98 64v28M150 54v32M176 42v28M228 30v32M254 22v28M280 12v28"/>
+                  <path class="down" d="M46 88v26M124 68v28M202 46v26"/>
+                  <g class="up-b"><rect x="14" y="90" width="12" height="20" rx="2"/><rect x="66" y="78" width="12" height="22" rx="2"/><rect x="92" y="70" width="12" height="16" rx="2"/><rect x="144" y="60" width="12" height="20" rx="2"/><rect x="170" y="48" width="12" height="18" rx="2"/><rect x="222" y="38" width="12" height="20" rx="2"/><rect x="248" y="28" width="12" height="16" rx="2"/><rect x="274" y="18" width="12" height="16" rx="2"/></g>
+                  <g class="down-b"><rect x="40" y="95" width="12" height="13" rx="2"/><rect x="118" y="74" width="12" height="16" rx="2"/><rect x="196" y="52" width="12" height="12" rx="2"/></g>
+                </g>
+                <polygon points="286,24 318,4 318,36" fill="url(#cone)"/>
+                <path class="forecast" d="M286 24 L318 16" stroke="#e879f9" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+              </svg>
+            </div>
           </article>
 
-          <article class="project reveal">
-            <div class="project-top">
-              <span class="project-kind mono">GenAI &middot; Legal tech</span>
+          <article class="project glass spot reveal">
+            <div class="viz viz-legal" aria-hidden="true">
+              <svg viewBox="0 0 320 140">
+                <g class="doc">
+                  <rect x="96" y="14" width="92" height="116" rx="8"/>
+                  <path d="M110 36h56M110 50h64M110 64h48M110 78h60M110 92h40M110 106h56"/>
+                </g>
+                <g class="doc doc2">
+                  <rect x="140" y="24" width="92" height="106" rx="8"/>
+                  <path d="M154 46h56M154 60h64M154 74h40M154 88h60M154 102h48"/>
+                </g>
+                <rect class="scan" x="86" y="20" width="156" height="3" rx="1.5"/>
+              </svg>
             </div>
-            <h3>LegalEase</h3>
-            <p>
-              Legal tech platform for courts and law firms. OCR extracts text from case PDFs, a
-              LangChain search engine queries an Indian legal database, and generative models produce
-              case summaries and references, with separate views for judges, lawyers and court staff.
-            </p>
-            <ul class="tags small"><li>LangChain</li><li>OCR</li><li>GenAI</li><li>Streamlit</li></ul>
+            <div class="project-body">
+              <div class="project-top">
+                <span class="project-kind mono">GenAI &middot; Legal tech</span>
+              </div>
+              <h3>LegalEase</h3>
+              <p>
+                Legal tech platform for courts and law firms. OCR extracts text from case PDFs, a
+                LangChain search engine queries an Indian legal database, and generative models produce
+                case summaries and references, with separate views for judges, lawyers and court staff.
+              </p>
+              <ul class="tags small"><li>LangChain</li><li>OCR</li><li>GenAI</li><li>Streamlit</li></ul>
+            </div>
           </article>
 
-          <article class="project reveal">
-            <div class="project-top">
-              <span class="project-kind mono">Deep learning &middot; Climate</span>
+          <article class="project glass spot reveal">
+            <div class="viz viz-cyclone" aria-hidden="true">
+              <svg viewBox="0 0 320 140">
+                <path class="track" d="M40 128 C 90 120, 110 96, 150 80 S 240 40, 290 16" fill="none"/>
+                <g class="spiral-wrap">
+                  <path class="spiral" d="M160 70 a6 6 0 0 1 6 6 a12 12 0 0 1 -12 12 a18 18 0 0 1 -18 -18 a24 24 0 0 1 24 -24 a30 30 0 0 1 30 30 a36 36 0 0 1 -36 36 a42 42 0 0 1 -42 -42 a48 48 0 0 1 48 -48" fill="none"/>
+                </g>
+                <circle cx="160" cy="76" r="4" class="eye"/>
+              </svg>
             </div>
-            <h3>Cyclone Track Prediction</h3>
-            <p>
-              Research project at ISRO: a multi-branch CNN that predicts tropical cyclone movement
-              from multi-level ERA5 atmospheric fields plus historical track features from IBTrACS.
-            </p>
-            <ul class="tags small"><li>PyTorch</li><li>CNN</li><li>ERA5</li><li>Geospatial</li></ul>
+            <div class="project-body">
+              <div class="project-top">
+                <span class="project-kind mono">Deep learning &middot; Climate</span>
+              </div>
+              <h3>Cyclone Track Prediction</h3>
+              <p>
+                Research project at ISRO: a multi-branch CNN that predicts tropical cyclone movement
+                from multi-level ERA5 atmospheric fields plus historical track features from IBTrACS.
+              </p>
+              <ul class="tags small"><li>PyTorch</li><li>CNN</li><li>ERA5</li><li>Geospatial</li></ul>
+            </div>
           </article>
 
-          <article class="project wip reveal">
-            <div class="project-top">
-              <span class="project-kind mono">Computer vision &middot; In progress</span>
+          <article class="project glass spot wip reveal">
+            <div class="viz viz-pose" aria-hidden="true">
+              <svg viewBox="0 0 320 140">
+                <g class="floor"><path d="M40 132h240M80 132l-40 8M240 132l40 8M160 132v8"/></g>
+                <g class="figure">
+                  <circle cx="160" cy="26" r="9" class="head"/>
+                  <path class="bones" d="M145 46h30M145 46l-10-14-7-16M175 46l10-14 7-16M145 46l5 34M175 46l-5 34M150 80h20M150 80l-10 22-5 22M170 80l10 22 5 22"/>
+                  <g class="joints"><circle cx="145" cy="46" r="3.5"/><circle cx="175" cy="46" r="3.5"/><circle cx="135" cy="32" r="3.5"/><circle cx="185" cy="32" r="3.5"/><circle cx="128" cy="16" r="3.5"/><circle cx="192" cy="16" r="3.5"/><circle cx="150" cy="80" r="3.5"/><circle cx="170" cy="80" r="3.5"/><circle cx="140" cy="102" r="3.5"/><circle cx="180" cy="102" r="3.5"/><circle cx="135" cy="124" r="3.5"/><circle cx="185" cy="124" r="3.5"/></g>
+                </g>
+              </svg>
             </div>
-            <h3>Neon Trail</h3>
-            <p>
-              A webcam workout game: real-time pose estimation in the browser turns your jumps,
-              squats and side-steps into game controls. Next up, a custom-trained move classifier
-              and live form feedback.
-            </p>
-            <ul class="tags small"><li>MediaPipe</li><li>Pose estimation</li><li>JavaScript</li><li>On-device ML</li></ul>
+            <div class="project-body">
+              <div class="project-top">
+                <span class="project-kind mono">Computer vision</span>
+                <span class="badge wip-badge mono"><span class="dot"></span>In progress</span>
+              </div>
+              <h3>Neon Trail</h3>
+              <p>
+                A webcam workout game: real-time pose estimation in the browser turns your jumps,
+                squats and side-steps into game controls. Next up, a custom-trained move classifier
+                and live form feedback.
+              </p>
+              <ul class="tags small"><li>MediaPipe</li><li>Pose estimation</li><li>JavaScript</li><li>On-device ML</li></ul>
+            </div>
           </article>
         </div>
       </div>
@@ -232,61 +384,101 @@
     <!-- Research & achievements -->
     <section id="research" class="section">
       <div class="container">
-        <h2 class="section-title reveal"><span class="mono num">04</span> Research &amp; Achievements</h2>
+        <div class="section-head reveal">
+          <p class="kicker mono"><span>04</span> Research &amp; Recognition</p>
+          <h2>Papers, prizes <em class="serif">and</em> education.</h2>
+        </div>
+
         <div class="research-grid">
-          <div class="card reveal">
-            <h3>Publication</h3>
-            <p class="pub">
+          <article class="tile glass spot r-pub reveal">
+            <p class="tile-label mono">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+              Publication
+            </p>
+            <p class="pub serif">
               "Machine Learning-Driven Control and Optimization of Dual Band-Notched UWB Circular
               Monopole Antenna"
             </p>
-            <p class="muted">Accepted at IEMECON 2024</p>
-          </div>
-          <div class="card reveal">
-            <h3>Achievements</h3>
-            <ul class="achievements">
-              <li><b>2nd place</b>, HackLLM, 24-hour hackathon at IIIT Delhi (Aug 2025)</li>
-              <li><b>Dean's List</b> for three consecutive years</li>
-              <li><b>Chairperson</b>, IEEE Aerospace and Electronic Systems Society, MUJ</li>
-              <li><b>Microsoft Azure Fundamentals</b> (AZ-900)</li>
-              <li><b>NPTEL</b> Design and Analysis of Algorithms</li>
-            </ul>
-          </div>
-          <div class="card reveal">
-            <h3>Education</h3>
+            <p class="pub-venue mono"><span class="dot"></span> Accepted at IEMECON 2024</p>
+          </article>
+
+          <article class="tile glass spot r-edu reveal">
+            <p class="tile-label mono">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+              Education
+            </p>
             <div class="edu">
-              <p><b>B.Tech, Computer Science and Engineering</b></p>
-              <p class="muted">Manipal University Jaipur &middot; 2022 - 2026 &middot; CGPA 9.20</p>
+              <p class="edu-t">B.Tech, Computer Science and Engineering</p>
+              <p class="muted">Manipal University Jaipur</p>
+              <p class="edu-m mono">2022 - 2026 <span>CGPA 9.20</span></p>
             </div>
             <div class="edu">
-              <p><b>Senior Secondary (CBSE)</b></p>
-              <p class="muted">Hansraj Model School &middot; 2020 - 2022 &middot; XII 94%, X 94%</p>
+              <p class="edu-t">Senior Secondary (CBSE)</p>
+              <p class="muted">Hansraj Model School</p>
+              <p class="edu-m mono">2020 - 2022 <span>XII 94% · X 94%</span></p>
             </div>
+          </article>
+
+          <div class="achievements">
+            <article class="ach glass spot reveal">
+              <span class="ach-ic">🏆</span>
+              <div><p class="ach-t">2nd place, HackLLM</p><p class="muted">24-hour hackathon, IIIT Delhi · Aug 2025</p></div>
+            </article>
+            <article class="ach glass spot reveal">
+              <span class="ach-ic">🎓</span>
+              <div><p class="ach-t">Dean's List</p><p class="muted">Three consecutive years</p></div>
+            </article>
+            <article class="ach glass spot reveal">
+              <span class="ach-ic">🛰️</span>
+              <div><p class="ach-t">Chairperson, IEEE AESS</p><p class="muted">Aerospace &amp; Electronic Systems Society, MUJ</p></div>
+            </article>
+            <article class="ach glass spot reveal">
+              <span class="ach-ic">☁️</span>
+              <div><p class="ach-t">Microsoft Azure Fundamentals</p><p class="muted">AZ-900 certified</p></div>
+            </article>
+            <article class="ach glass spot reveal">
+              <span class="ach-ic">📐</span>
+              <div><p class="ach-t">NPTEL</p><p class="muted">Design and Analysis of Algorithms</p></div>
+            </article>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Contact -->
-    <section id="contact" class="section contact">
-      <div class="container reveal">
-        <h2 class="section-title"><span class="mono num">05</span> Contact</h2>
-        <p class="lead">
-          Open to conversations about AI engineering roles, research collaborations and
-          interesting problems. The fastest way to reach me is email.
-        </p>
-        <div class="cta">
-          <a href="mailto:aryamankapur2004@gmail.com" class="btn primary">Say hello</a>
-          <a href="https://www.linkedin.com/in/aryaman-kapur-2555a512a/" class="btn" target="_blank" rel="noopener">LinkedIn</a>
-          <a href="https://github.com/ak-kapur" class="btn" target="_blank" rel="noopener">GitHub</a>
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="contact-panel glass reveal">
+          <div class="contact-glow" aria-hidden="true"></div>
+          <p class="kicker mono"><span>05</span> Contact</p>
+          <h2>Let's build something <em class="serif grad">intelligent.</em></h2>
+          <p class="lead">
+            Open to conversations about AI engineering roles, research collaborations and
+            interesting problems. The fastest way to reach me is email.
+          </p>
+          <div class="cta center">
+            <a href="mailto:aryamankapur2004@gmail.com" class="btn primary btn-lg">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              Say hello
+            </a>
+            <button class="btn glass-btn btn-lg" id="copy-email" data-email="aryamankapur2004@gmail.com">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span>Copy email</span>
+            </button>
+          </div>
+          <div class="socials">
+            <a href="https://www.linkedin.com/in/aryaman-kapur-2555a512a/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a href="https://github.com/ak-kapur" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container">
-      <p class="muted mono">&copy; <span id="year"></span> Aryaman Kapur</p>
+    <div class="container footer-inner mono">
+      <span>&copy; <span id="year"></span> Aryaman Kapur</span>
+      <a href="#top">Back to top ↑</a>
     </div>
   </footer>
 
