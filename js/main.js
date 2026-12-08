@@ -1,4 +1,4 @@
-// Theme, nav, scroll effects, spotlight + 3D tilt cards, tag sphere, counters, clock, copy email.
+// Theme, nav, scroll effects, spotlight + 3D tilt cards, counters, clock, copy email.
 (function () {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,78 +150,6 @@
           btn.style.transform = "";
         });
       });
-    }
-  }
-
-  /* 3D tag sphere */
-  const sphere = document.getElementById("tagsphere");
-  if (sphere) {
-    const tags = [...sphere.children];
-    const n = tags.length;
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    const pts = tags.map((_, i) => {
-      const y = 1 - (i / (n - 1)) * 2;
-      const r = Math.sqrt(1 - y * y);
-      return { x: Math.cos(i * golden) * r, y, z: Math.sin(i * golden) * r };
-    });
-    let ax = 0.3, ay = 0, vx = 0.0025, vy = 0.004, radius = 120, running = false;
-    let pointerX = 0, pointerY = 0, inside = false;
-
-    function measure() {
-      radius = Math.min(sphere.clientWidth, sphere.clientHeight) * 0.42;
-    }
-    measure();
-    new ResizeObserver(measure).observe(sphere);
-
-    sphere.addEventListener("pointermove", (e) => {
-      const r = sphere.getBoundingClientRect();
-      pointerX = (e.clientX - r.left) / r.width - 0.5;
-      pointerY = (e.clientY - r.top) / r.height - 0.5;
-      inside = true;
-    });
-    sphere.addEventListener("pointerleave", () => (inside = false));
-
-    function render() {
-      const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
-      for (let i = 0; i < n; i++) {
-        const p = pts[i];
-        // rotate around Y, then X
-        const x1 = p.x * cy + p.z * sy;
-        const z1 = -p.x * sy + p.z * cy;
-        const y2 = p.y * cx - z1 * sx;
-        const z2 = p.y * sx + z1 * cx;
-        const depth = (z2 + 1) / 2; // 0 back, 1 front
-        const s = 0.6 + depth * 0.55;
-        const el = tags[i];
-        el.style.transform =
-          "translate(-50%,-50%) translate3d(" + (x1 * radius).toFixed(1) + "px," + (y2 * radius).toFixed(1) + "px,0) scale(" + s.toFixed(3) + ")";
-        el.style.opacity = (0.25 + depth * 0.75).toFixed(2);
-        el.style.zIndex = Math.round(depth * 100);
-        el.style.filter = depth < 0.35 ? "blur(1px)" : "none";
-      }
-    }
-    function loop() {
-      if (!running) return;
-      const targetVy = inside ? pointerX * 0.03 : 0.004;
-      const targetVx = inside ? -pointerY * 0.03 : 0.0015;
-      vy += (targetVy - vy) * 0.05;
-      vx += (targetVx - vx) * 0.05;
-      ay += vy;
-      ax += vx;
-      render();
-      requestAnimationFrame(loop);
-    }
-    render();
-    if (!reduceMotion) {
-      new IntersectionObserver((entries) => {
-        const vis = entries[0].isIntersecting;
-        if (vis && !running) {
-          running = true;
-          requestAnimationFrame(loop);
-        } else if (!vis) {
-          running = false;
-        }
-      }).observe(sphere);
     }
   }
 
